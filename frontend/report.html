@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Report | Total_Signs_Detected</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="page-report">
+    <div class="container report-wrap">
+        <header class="header report-header">
+            <div class="logo">
+                <span class="logo-glow">SIG</span>
+                <span class="logo-text">SESSION_REPORT</span>
+            </div>
+            <a class="neon-link" href="/login">LOGIN</a>
+        </header>
+
+        <section class="report-card">
+            <h1 class="report-title">Session intelligence</h1>
+            <p class="report-sub mono" id="sidLine"></p>
+            <div id="errorBox" class="error-box" style="display:none;"></div>
+            <div id="statsGrid" class="stats-grid"></div>
+        </section>
+
+        <section class="report-card">
+            <h2 class="section-title">Phrase history</h2>
+            <div id="phraseList" class="phrase-list"></div>
+        </section>
+    </div>
+
+    <script>
+        const sid = "{{ sid }}";
+        document.getElementById("sidLine").textContent = "session_id: " + sid;
+
+        fetch("/api/session_report/" + sid)
+            .then((r) => {
+                if (!r.ok) throw new Error("Failed to load report");
+                return r.json();
+            })
+            .then((p) => {
+                const grid = document.getElementById("statsGrid");
+                const phrases = document.getElementById("phraseList");
+                const items = [
+                    ["Duration (s)", p.duration_seconds],
+                    ["Total signs", p.total_signs_detected],
+                    ["Total phrases", p.total_phrases_generated],
+                    ["Avg confidence", p.average_confidence],
+                ];
+                grid.innerHTML = items
+                    .map(
+                        ([k, v]) =>
+                            `<div class="stat-cell"><div class="stat-k">${k}</div><div class="stat-v mono">${v}</div></div>`
+                    )
+                    .join("");
+
+                const plist = (p.phrases || []).map((row) => {
+                    const ts = new Date((row.timestamp || 0) * 1000).toISOString().replace("T", " ").slice(0, 19);
+                    return `<div class="phrase-row"><div class="phrase-ts mono">${ts}</div><div class="phrase-txt">${row.text || ""}</div></div>`;
+                });
+                phrases.innerHTML = plist.length ? plist.join("") : `<div class="mono muted">No phrases recorded.</div>`;
+            })
+            .catch((e) => {
+                const box = document.getElementById("errorBox");
+                box.style.display = "block";
+                box.textContent = e.message || String(e);
+            });
+    </script>
+</body>
+
+</html>

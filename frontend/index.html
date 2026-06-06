@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language to Speech Converter</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <span class="logo-glow">SIGN</span>
+                <span class="logo-text">Language2Speech Converter</span>
+            </div>
+            <div class="user-info">
+                <span id="username" class="mono">user://{{ username }}</span>
+                <button class="btn-logout neon-btn" type="button" onclick="endSessionAndReport()">END_SESSION</button>
+                <button class="btn-logout neon-btn" type="button" onclick="logout()">LOGOUT</button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="camera-section">
+                <div id="cameraBanner" class="camera-banner" style="display:none;"></div>
+                <div class="camera-container">
+                    <div class="video-wrapper">
+                        <img id="videoFeed" class="video-feed" alt="Live MJPEG stream" />
+                        <div id="loadingOverlay" class="loading-overlay">
+                            <div class="spinner"></div>
+                            <span>INITIALIZING_PIPELINE</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button id="startBtn" type="button" class="control-btn neon-btn active" onclick="toggleCamera()">
+                        <span class="btn-text">START_DETECTION</span>
+                    </button>
+                    <button id="stopBtn" type="button" class="control-btn neon-btn" onclick="toggleCamera()"
+                        style="display:none;">
+                        <span class="btn-text">STOP_DETECTION</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="side-panel">
+                <div class="phrase-live">
+                    <div class="phrase-live-label">LIVE_PHRASE_BUFFER</div>
+                    <div id="buildingPhrase" class="phrase-live-text mono">_</div>
+                </div>
+
+                <div class="status-bar">
+                    <div id="statusIndicator" class="status idle">
+                        <span class="status-dot"></span>
+                        <span>IDLE</span>
+                    </div>
+                    <div class="confidence-wrap">
+                        <div class="confidence-meta">
+                            <span>CONFIDENCE</span>
+                            <span id="confidencePct" class="mono">0%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div id="confidenceFill" class="confidence-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prediction-display">
+                    <div class="phrase-live-label">ACTIVE_SIGN</div>
+                    <div id="predictionText" class="prediction-text">No sign detected</div>
+                    <div id="voiceIndicator" class="voice-indicator">
+                        <div class="voice-bars">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer mono">
+            <span>MediaPipe Hands · MJPEG · Phrase engine · Session JSON export</span>
+        </footer>
+    </div>
+
+    <script src="/frontend/script.js"></script>
+</body>
+
+</html>
